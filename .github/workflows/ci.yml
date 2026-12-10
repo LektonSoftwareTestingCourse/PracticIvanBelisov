@@ -86,8 +86,15 @@ jobs:
         distribution: 'temurin'
         cache: 'maven'
 
+    # Вызываем плагин полными координатами, а не префиксом "checkstyle:check".
+    # Короткая форма заставляет Maven искать префикс в maven-metadata.xml группы
+    # org.apache.maven.plugins: на чистом раннере метаданных нет, и если запрос
+    # к repo.maven.apache.org в этот момент не проходит, сборка падает с
+    # NoPluginFoundForPrefixException - хотя сам плагин объявлен в pluginManagement
+    # с точной версией. Полные координаты берут версию из effective POM и в сеть
+    # за метаданными не ходят.
     - name: Run java linter
-      run: mvn -f services/pom.xml -P${{ matrix.service }} checkstyle:check
+      run: mvn -B -f services/pom.xml -P${{ matrix.service }} org.apache.maven.plugins:maven-checkstyle-plugin:check
 
     - name: Build, unit tests and coverage
       run: mvn -f services/pom.xml -P${{ matrix.service }} verify -Dcheckstyle.skip=true
