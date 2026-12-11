@@ -12,6 +12,8 @@
 
 Операции и чтение баланса идут через Gateway. Резервы, лимиты и уведомления читаются из PostgreSQL
 
+[Ссылка на прогон](https://github.com/LektonSoftwareTestingCourse/PracticIvanBelisov/actions/runs/48681985904)
+
 ## 2. Сценарии
 
 ### SC-001: Покупка APPROVED
