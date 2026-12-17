@@ -77,16 +77,6 @@
             <artifactId>hamcrest</artifactId>
             <scope>test</scope>
         </dependency>
-        <dependency>
-            <groupId>com.processing</groupId>
-            <artifactId>common</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.projectlombok</groupId>
-            <artifactId>lombok</artifactId>
-            <scope>provided</scope>
-        </dependency>
     </dependencies>
 
 
@@ -95,10 +85,9 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-<!--                <configuration>-->
-<!--                    <skipTests>${skipE2eTests}</skipTests>-->
-<!--                    <failIfNoSpecifiedTests>false</failIfNoSpecifiedTests>-->
-<!--                </configuration>-->
+                <configuration>
+                    <skipTests>${skipE2eTests}</skipTests>
+                </configuration>
                 <dependencies>
                     <dependency>
                         <groupId>org.apache.maven.surefire</groupId>
