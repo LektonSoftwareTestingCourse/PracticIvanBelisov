@@ -1,0 +1,78 @@
+name: Publish Allure with history
+description: Restore the previous trend for this branch and suite, then publish the HTML report
+inputs:
+  suite:
+    description: Test suite
+    required: true
+  module:
+    description: Maven project with target/allure-results
+    default: services
+runs:
+  using: composite
+  steps:
+    - name: Restore previous Allure history
+      id: restore
+      if: always()
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{ inputs.module }}/target/allure-results/history
+        key: allure-${{ inputs.suite }}-${{ github.ref }}-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: |
+          allure-${{ inputs.suite }}-${{ github.ref }}-
+
+    - name: Generate Allure report
+      if: always()
+      id: generate
+      shell: bash
+      working-directory: ${{ inputs.module }}
+      env:
+        SUITE: ${{ inputs.suite }}
+        HISTORY_KEY: ${{ steps.restore.outputs.cache-matched-key }}
+      run: |
+        compgen -G 'target/allure-results/*-result.json' > /dev/null || {
+          echo "::error::Missing Allure test results"
+          exit 1
+        }
+        mvn -B -N io.qameta.allure:allure-maven:2.12.0:report \
+          "-Dallure.buildOrder=$GITHUB_RUN_NUMBER" \
+          "-Dallure.buildName=$SUITE #$GITHUB_RUN_NUMBER"
+        report=target/site/allure-maven-plugin
+        jq -e '.statistic.total > 0' "$report/widgets/summary.json"
+        points=$(jq -e 'arrays | length' "$report/history/history-trend.json")
+        echo "Allure $SUITE · Trend - $points" >> "$GITHUB_STEP_SUMMARY"
+        if (( points == 0 )); then
+          echo "::error::Allure Trend is empty."
+          exit 1
+        elif (( points == 1 )); then
+          if [[ -n "$HISTORY_KEY" || -s target/allure-results/history/history-trend.json ]]; then
+            echo "::error::Restored history is missing from Allure Trend."
+            exit 1
+          fi
+          echo "::warning::No previous Allure history for $SUITE. This is expected only on the first run."
+          echo "В Trend один запуск. Повторите workflow в этой ветке. Если запуск уже был, проверьте восстановление кэша." >> "$GITHUB_STEP_SUMMARY"
+        fi
+        mkdir -p target/allure-results/history
+        cp -R "$report/history/." target/allure-results/history/
+
+    - name: Upload HTML and history
+      if: always()
+      id: report
+      uses: actions/upload-artifact@v4
+      with:
+        name: allure-report-${{ inputs.suite }}
+        path: ${{ inputs.module }}/target/site/allure-maven-plugin/
+        if-no-files-found: error
+        retention-days: 30
+
+    - name: Save history for the next run
+      if: always() && steps.generate.outcome == 'success'
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ inputs.module }}/target/allure-results/history
+        key: allure-${{ inputs.suite }}-${{ github.ref }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+    - name: Link report in the run summary
+      if: always() && steps.report.outcome == 'success'
+      shell: bash
+      run: |
+        echo "[Run #$GITHUB_RUN_NUMBER]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) · [Allure (${{ inputs.suite }})](${{ steps.report.outputs.artifact-url }})" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,72 @@
+name: smp8
+
+services:
+  meter:
+    image: python:3.12-alpine
+    command: python -u /load/meter.py
+    volumes:
+      - ./docs/practice-8/load:/load
+    networks:
+      - smp-network
+    healthcheck:
+      test: [ "CMD", "wget", "-qO-", "http://127.0.0.1:8080/health" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  terminal-simulator:
+    ports: !override [ "127.0.0.1:18085:8080" ]
+    environment:
+      - GATEWAY_URL=http://meter:8080
+    depends_on:
+      - meter
+
+  gateway:
+    container_name: !reset null
+    ports: !override [ "127.0.0.1:18080:8080" ]
+  prometheus:
+    container_name: !reset null
+    ports: !override [ "127.0.0.1:19090:9090" ]
+  grafana:
+    container_name: !reset null
+    ports: !override [ "127.0.0.1:13001:3000" ]
+    environment:
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+
+  bin-lookup:
+    image: smp-bin-lookup:latest
+    container_name: !reset null
+    ports: !reset []
+  notification-service:
+    image: smp-notification-service:latest
+    container_name: !reset null
+    ports: !reset []
+  postgres:
+    container_name: !reset null
+    ports: !reset []
+  rabbitmq:
+    container_name: !reset null
+    ports: !reset []
+  card-management:
+    container_name: !reset null
+    ports: !reset []
+  switch:
+    container_name: !reset null
+    ports: !reset []
+  authorization:
+    container_name: !reset null
+    ports: !reset []
+  merchant-acquirer:
+    container_name: !reset null
+    ports: !reset []
+  transaction-logger:
+    container_name: !reset null
+    ports: !reset []
+  dashboard:
+    container_name: !reset null
+    ports: !reset []
+  loki:
+    container_name: !reset null
+    ports: !reset []
+  promtail:
+    container_name: !reset null

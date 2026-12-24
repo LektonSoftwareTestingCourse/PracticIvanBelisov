@@ -9,6 +9,7 @@ on:
     - 'docker-compose.yaml'
     - '.env.example'
     - '.github/workflows/e2e-tests.yml'
+    - '.github/actions/allure/**'
   workflow_dispatch:
 
 concurrency:
@@ -64,6 +65,13 @@ jobs:
 
     - name: Run E2E suite
       run: mvn -B -f services/pom.xml -Pe2e-tests test
+
+    - name: Publish Allure report
+      if: always()
+      uses: ./.github/actions/allure
+      with:
+        suite: e2e
+        module: services/e2e-tests
 
     - name: Upload test reports
       if: always()

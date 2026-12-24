@@ -27,7 +27,7 @@ repos:
   - id: check-yaml
     name: "Check YAML syntax"
     args: [ --allow-multiple ]
-    exclude: ^starters/java/target/
+    exclude: ^(starters/java/target/|docs/practice-8/load/compose\.load\.yaml$)
   - id: check-json
     name: "Check JSON syntax"
   - id: check-merge-conflict

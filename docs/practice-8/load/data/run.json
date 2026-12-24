@@ -1,0 +1,17 @@
+{
+ "tps": 5,
+ "cards": 50,
+ "card": {
+  "bin": "400000",
+  "cardholderName": "LOAD TEST",
+  "currencyCode": "643",
+  "initialBalance": 1000000000,
+  "dailyLimit": 1000000000,
+  "monthlyLimit": 2000000000
+ },
+ "warmup_s": 90,
+ "start": 1798141297.755674,
+ "end": 1798141602.7387571,
+ "stopped": 1798141602.7461243,
+ "journal_complete": 1798141602.782133
+}

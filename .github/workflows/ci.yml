@@ -72,6 +72,7 @@ jobs:
     needs: [ base-lint, build-common ]
 
     strategy:
+      fail-fast: false
       matrix:
         service: [ gateway, switch, authorization, card-management, terminal-simulator, merchant-acquirer, transaction-logger ]
 
@@ -106,6 +107,36 @@ jobs:
         name: jacoco-report-${{ matrix.service }}
         path: services/${{ matrix.service }}/target/site/jacoco/
         if-no-files-found: error
+
+    - name: Collect Allure results
+      if: always() && contains(fromJSON('["gateway","switch","authorization","card-management"]'), matrix.service)
+      uses: actions/upload-artifact@v4
+      with:
+        name: allure-results-${{ matrix.service }}
+        path: services/${{ matrix.service }}/target/allure-results/
+        if-no-files-found: error
+        retention-days: 7
+
+  unit-report:
+    needs: java-services
+    if: always() && needs.java-services.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-java@v5
+      with:
+        java-version: '21'
+        distribution: temurin
+        cache: maven
+    - uses: actions/download-artifact@v4
+      with:
+        pattern: allure-results-*
+        merge-multiple: true
+        path: services/target/allure-results
+    - uses: ./.github/actions/allure
+      if: always()
+      with:
+        suite: unit
 
   api-tests-compile:
     runs-on: ubuntu-latest
