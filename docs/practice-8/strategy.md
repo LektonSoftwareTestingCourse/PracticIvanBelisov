@@ -78,7 +78,14 @@
 
 ### Allure
 
-Локально [unit, 217/217](img/allure-unit.png) и [E2E, 5/5](img/allure-e2e.png) прошли по два раза, на Trend видны обе точки.
+Отчёты собираются в CI, историю между запусками ветки переносит [общий шаг](../../.github/actions/allure/action.yml). На Trend видны оба запуска.
+
+| Набор | Первый запуск | Второй запуск | Отчёт с Trend |
+|---|---|---|---|
+| Unit | [№ 18](https://github.com/LektonSoftwareTestingCourse/PracticIvanBelisov/actions/runs/51688784901) | [№ 19](https://github.com/LektonSoftwareTestingCourse/PracticIvanBelisov/actions/runs/51690167716) | [allure-report-unit](https://github.com/LektonSoftwareTestingCourse/PracticIvanBelisov/actions/runs/51690167716/artifacts/17811355007) |
+| E2E | [№ 3](https://github.com/LektonSoftwareTestingCourse/PracticIvanBelisov/actions/runs/51688784796) | [№ 4](https://github.com/LektonSoftwareTestingCourse/PracticIvanBelisov/actions/runs/51690974807) | [allure-report-e2e](https://github.com/LektonSoftwareTestingCourse/PracticIvanBelisov/actions/runs/51690974807/artifacts/17810972576) |
+
+Скриншоты локальных прогонов: [unit, 217/217](img/allure-unit.png) и [E2E, 5/5](img/allure-e2e.png).
 
 ### Покрытие ветвей по данным Actions
 
